@@ -48,6 +48,12 @@ typedef intptr_t Sci_Position;
 #ifndef SC_PERFORMED_REDO
 #define SC_PERFORMED_REDO 0x40
 #endif
+#ifndef SC_MOD_BEFOREINSERT
+#define SC_MOD_BEFOREINSERT 0x400
+#endif
+#ifndef SC_MOD_BEFOREDELETE
+#define SC_MOD_BEFOREDELETE 0x800
+#endif
 #ifndef SC_WRAP_NONE
 #define SC_WRAP_NONE 0
 #endif

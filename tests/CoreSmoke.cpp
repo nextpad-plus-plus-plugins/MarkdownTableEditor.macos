@@ -2,6 +2,7 @@
 // Copyright (c) 2026 krotname
 
 #include "../src/MarkdownTableCore.h"
+#include "../src/PluginLogic.h"
 #include "GoldenFixtureTests.h"
 #include "ScenarioTests.h"
 
@@ -1025,6 +1026,31 @@ Anna	A\\|B)").lines,
 			"| --- |",
 			"| 1   |"
 		});
+
+	// Auto-format SCN_MODIFIED gate: only APPLIED text changes qualify.
+	// Scintilla emits BeforeDelete|Undo / BeforeDelete|Redo BEFORE the change
+	// is applied; formatting inside those corrupts the pending operation.
+	{
+		using MarkdownTablePlugin::logic::scintillaModificationShouldRunAutoTableFormat;
+		expectTrue("gate accepts InsertText",
+			scintillaModificationShouldRunAutoTableFormat(SC_MOD_INSERTTEXT));
+		expectTrue("gate accepts DeleteText",
+			scintillaModificationShouldRunAutoTableFormat(SC_MOD_DELETETEXT));
+		expectTrue("gate accepts applied undo (DeleteText|Undo)",
+			scintillaModificationShouldRunAutoTableFormat(SC_MOD_DELETETEXT | SC_PERFORMED_UNDO));
+		expectTrue("gate accepts applied redo (InsertText|Redo)",
+			scintillaModificationShouldRunAutoTableFormat(SC_MOD_INSERTTEXT | SC_PERFORMED_REDO));
+		expectTrue("gate rejects BeforeDelete|Undo",
+			!scintillaModificationShouldRunAutoTableFormat(SC_MOD_BEFOREDELETE | SC_PERFORMED_UNDO));
+		expectTrue("gate rejects BeforeDelete|Redo",
+			!scintillaModificationShouldRunAutoTableFormat(SC_MOD_BEFOREDELETE | SC_PERFORMED_REDO));
+		expectTrue("gate rejects BeforeInsert",
+			!scintillaModificationShouldRunAutoTableFormat(SC_MOD_BEFOREINSERT));
+		expectTrue("gate rejects bare undo bookkeeping",
+			!scintillaModificationShouldRunAutoTableFormat(SC_PERFORMED_UNDO));
+		expectTrue("gate rejects empty mask",
+			!scintillaModificationShouldRunAutoTableFormat(0));
+	}
 
 	g_failures += runScenarioUnitTests();
 	g_failures += runGoldenFixtureTests();

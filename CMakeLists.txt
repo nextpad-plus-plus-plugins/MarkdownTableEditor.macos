@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(MarkdownTableEditor VERSION 1.0.0 LANGUAGES CXX OBJCXX)
+project(MarkdownTableEditor VERSION 1.0.1 LANGUAGES CXX OBJCXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_OBJCXX_STANDARD 17)
@@ -48,7 +48,8 @@ add_executable(mdte_core_tests
     tests/CoreSmoke.cpp
     tests/ScenarioTests.cpp
     tests/GoldenFixtureTests.cpp
-    src/MarkdownTableCore.cpp)
+    src/MarkdownTableCore.cpp
+    src/PluginLogic.cpp)
 target_include_directories(mdte_core_tests PRIVATE src tests)
 add_test(NAME mdte_core_tests COMMAND mdte_core_tests WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")
 

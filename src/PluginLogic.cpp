@@ -41,7 +41,15 @@ bool shouldFitToWindowAfterAction(MarkdownTable::Action action)
 
 bool scintillaModificationShouldRunAutoTableFormat(int modificationType)
 {
-	return (modificationType & (SC_MOD_INSERTTEXT | SC_MOD_DELETETEXT | SC_PERFORMED_UNDO | SC_PERFORMED_REDO)) != 0;
+	// Only APPLIED text changes may trigger auto-format. Scintilla also
+	// emits BeforeDelete|Undo / BeforeDelete|Redo (and the BeforeInsert
+	// variants) BEFORE the change is applied; those carry the Undo/Redo
+	// bits but editing the buffer inside them corrupts the pending
+	// operation. The paired InsertText/DeleteText notification that
+	// follows carries the same Undo/Redo bit and is the one to format on.
+	if ((modificationType & (SC_MOD_BEFOREINSERT | SC_MOD_BEFOREDELETE)) != 0)
+		return false;
+	return (modificationType & (SC_MOD_INSERTTEXT | SC_MOD_DELETETEXT)) != 0;
 }
 
 bool shouldTryQueuedInitialAutoTableFormatForNotification(UINT notificationCode)
